@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>Dose Pet</title>
+<style>
+:root{--bg:#101820;--panel:#1b2935;--green:#35c98a;--text:#f4f7fa;--muted:#aab7c4;--danger:#ff8b8b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px 15px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top,#1b3540,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,sans-serif}
+main{width:100%;max-width:440px;background:var(--panel);border:1px solid #314352;border-radius:22px;padding:24px;box-shadow:0 18px 55px #0005}
+header{margin-bottom:22px}.paw{font-size:34px}h1{margin:5px 0;font-size:29px}header p{color:var(--muted);margin:0}
+label{display:block;margin:17px 0 7px;font-weight:650;font-size:14px}
+input{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid #526575;background:#f4f7fa;color:#17212b;font:inherit;font-size:16px;outline:none}
+input:focus{border:2px solid var(--green)}
+button{width:100%;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:750;font-size:16px;cursor:pointer;margin-top:16px}
+.primary{background:var(--green);color:#10251d}.secondary{background:#314352;color:var(--text);margin-top:10px}
+#result{display:none;margin-top:20px;padding:17px;background:#132c28;border:1px solid #28785a;border-radius:14px;line-height:1.6}
+#result strong{color:var(--green);font-size:25px}#error{color:var(--danger);min-height:22px;margin-top:12px}
+footer{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header><div class="paw">🐾</div><h1>DOSE PET</h1><p>Calculadora de dosagem para pets</p></header>
+
+<label for="pet">Nome do pet</label>
+<input id="pet" type="text" placeholder="Ex.: Thor" autocomplete="off">
+
+<label for="weight">Peso do pet (kg)</label>
+<input id="weight" type="text" inputmode="decimal" placeholder="Ex.: 8,5">
+
+<label for="dose">Dose indicada (ml por kg)</label>
+<input id="dose" type="text" inputmode="decimal" placeholder="Ex.: 0,2">
+
+<button class="primary" id="calculate" type="button">CALCULAR DOSE</button>
+<button class="secondary" id="clear" type="button">LIMPAR CAMPOS</button>
+
+<div id="error" role="alert"></div>
+<section id="result" aria-live="polite"></section>
+
+<footer>Atenção: o cálculo apenas multiplica o peso pela dose informada. Confirme o produto, a dose e o intervalo na bula ou com um médico-veterinário. Nem todo vermífugo é usado a cada 90 dias.</footer>
+</main>
+<script>
+(function(){
+  const pet = document.getElementById('pet');
+  const weight = document.getElementById('weight');
+  const dose = document.getElementById('dose');
+  const result = document.getElementById('result');
+  const error = document.getElementById('error');
+
+  function readNumber(raw) {
+    // Aceita decimal com vírgula ou ponto e ignora espaços.
+    const normalized = raw.trim().replace(/\s/g, '').replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(normalized)) return NaN;
+    return Number(normalized);
+  }
+
+  document.getElementById('calculate').addEventListener('click', function(){
+    error.textContent = '';
+    result.style.display = 'none';
+
+    const name = pet.value.trim();
+    const kg = readNumber(weight.value);
+    const mlPerKg = readNumber(dose.value);
+
+    if (!name || !weight.value.trim() || !dose.value.trim()) {
+      error.textContent = 'Preencha o nome, o peso e a dose por kg.';
+      return;
+    }
+    if (!Number.isFinite(kg) || !Number.isFinite(mlPerKg) || kg <= 0 || mlPerKg <= 0) {
+      error.textContent = 'Confira os números. Exemplo: peso 8,5 e dose 0,2.';
+      return;
+    }
+
+    const total = kg * mlPerKg;
+    const safeName = name.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    result.innerHTML = '<b>Resultado para ' + safeName + '</b><br>Dose calculada:<br><strong>' +
+      total.toFixed(2).replace('.', ',') + ' ml</strong><br>Peso: ' +
+      kg.toLocaleString('pt-BR') + ' kg<br>Dose informada: ' +
+      mlPerKg.toLocaleString('pt-BR') + ' ml/kg';
+    result.style.display = 'block';
+  });
+
+  document.getElementById('clear').addEventListener('click', function(){
+    pet.value = ''; weight.value = ''; dose.value = '';
+    error.textContent = ''; result.textContent = ''; result.style.display = 'none';
+  });
+})();
+</script>
+</body>
+</html>
